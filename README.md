@@ -44,6 +44,6 @@ Bounty: https://make.fun/bounty/u-lively-pika-32-2693-one-line-the-funniest-excu
 python3 main.py  # /output/entry.txt へ一行を書き出します
 ```
 
-書き出しの前に、文字数の上限、一行形式であること、謝罪で始まること、鹿と電車への言及があることをプログラム側で点検します。
+書き出しの前に、文字数の上限、一行形式であること、謝罪で始まること、鹿と電車への言及があることをプログラム側で点検します。書き出した後には、撮り直しの回数が二回であることも確かめます。
 
 MIT licensed.
