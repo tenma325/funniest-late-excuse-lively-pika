@@ -82,6 +82,7 @@ def main() -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(ENTRY + "\n", encoding="utf-8")
     assert blamed_retakes() == 2
+    # Two retakes, not one, is what turns a delay into a story.
     print(f"saved {target} ({len(ENTRY)} chars, {entry_label()})")
     print(plausibility_line())
 
