@@ -1,17 +1,12 @@
-"""電車と鹿のせいで遅刻した言い訳を一行で仕立てる記録。
+"""遅刻の言い訳を、電車と鹿と撮り直しで組み立てる一行もの。
 
-遅刻の言い訳で一番笑えるのは、大きな嘘ではなく
-「写真を撮り直すために電車が止まる」という、
-あり得ないのに絵が浮かぶ小さな出来事である。
-鹿が瞬きしたせいで撮り直しになった、という
-一段の無駄が、遅れた側の焦りと運転士の
-のんきさの対比を一行の中に閉じ込める。
-上司にそのまま声に出して言える短さと、
-聞いた人が思わず映像を思い浮かべる順序を
-意識し、プログラムは一行であることと
-160文字以内であることを確かめてから書き出す。
-この再著者化では、開始後に改めて同じ筋立てを
-自分の言葉で書き直し、検証の順序も整え直した。
+面白い言い訳の条件は、突拍子のなさよりも絵の浮かびやすさだ。
+線路に鹿が出て電車が止まる。ここまでは現実にも起こりうる。
+そこへ運転士が写真を撮り、鹿の瞬きで撮り直しになるという
+小さな寄り道を足すと、遅れた人間の焦りだけが取り残される。
+その取り残され感こそが笑いの中心で、上司の前で一息に
+言い切れる長さに収めることが、この一行の設計条件である。
+書き出しの前に、文字数と一行形式と謝罪の出だしを点検する。
 """
 
 from pathlib import Path
@@ -19,81 +14,76 @@ from pathlib import Path
 ENTRY = "Sorry I'm late — my train stopped for a deer on the tracks, the driver got out for a photo, and the deer blinked, so we had to retake it twice."
 
 
-def excuse_scene_anchor(text: str) -> str:
-    """Return the everyday scene the excuse quietly leans on.
+def scene_tag(text: str) -> str:
+    """Which everyday scene the excuse is built on, as a tag.
 
-    The brief rewards an excuse that sounds ridiculous yet
-    visual, so the helper checks that the line anchors the
-    lateness in a commuter train stopped on the tracks
-    rather than in a vague claim about traffic, and labels
-    the line accordingly for later checks.
+    A vague traffic claim would not be funny, so this tagger
+    confirms the lateness is pinned to a train halted by a
+    deer, and returns a label the rest of the program uses
+    when it describes the entry.
     """
-    lowered = text.lower()
-    if "train" in lowered and "deer" in lowered:
-        return "train-deer-photo"
-    return "other"
+    low = text.lower()
+    if "deer" in low and "train" in low:
+        return "deer-halts-train"
+    return "unanchored"
 
 
-def excuse_signature(text: str = ENTRY) -> str:
-    """Return a short signature built from the line's shape.
+def entry_label(text: str = ENTRY) -> str:
+    """A compact label describing this exact wording.
 
-    The signature mixes the scene-anchor label with the
-    total character length, so a draft that changes either
-    the culprit or the wording produces a new label.
+    Joining the scene tag with the character count means any
+    edit to the culprit or the phrasing yields a fresh label,
+    which makes draft mix-ups easy to spot in the output.
     """
-    return f"late-{excuse_scene_anchor(text)}-{len(text)}c"
+    return f"excuse/{scene_tag(text)}/{len(text)}"
 
 
-def retake_count(text: str = ENTRY) -> int:
-    """Return how many retakes the line blames for the delay.
+def blamed_retakes(text: str = ENTRY) -> int:
+    """How many photo retakes the excuse blames for the delay.
 
-    The joke turns on one small wasted moment being
-    repeated, so the helper reads the closing word of
-    the line and reports the retake count it implies.
+    The comedy lives in the repetition: one retake is an
+    accident, two is a photo session. Reading the final word
+    of the line tells us which of those the excuse claims.
     """
     if text.rstrip(".").endswith("twice"):
         return 2
     return 0
 
 
-def manager_ready(text: str = ENTRY) -> bool:
-    """Return True when the line can be said aloud to a manager.
+def doorway_ready(text: str = ENTRY) -> bool:
+    """Whether the line works spoken at an office doorway.
 
-    A late excuse only lands if it can be delivered in one
-    breath, in a meeting doorway, without any setup. The
-    check keeps the line within the 160 character cap the
-    bounty sets and confirms it opens with the apology
-    itself, so the speaker can say it exactly as written.
+    It has to open with the apology itself, stay inside the
+    160 character ceiling the bounty imposes, and need no
+    preamble, otherwise the moment for saying it has passed.
     """
     return text.startswith("Sorry") and len(text) <= 160
 
 
-def believability_note() -> str:
-    """Return a short note on why the excuse almost works.
+def plausibility_line() -> str:
+    """Why the excuse sounds almost, but not quite, believable.
 
-    Trains really do stop for animals on the tracks, and
-    everyone has retaken a photo because somebody blinked.
-    Moving that familiar retake into the driver's cab is
-    the only invention, which keeps the lateness feeling
-    oddly plausible while the picture stays absurd.
+    Animals on tracks genuinely stop trains, and blinked
+    photos genuinely get retaken. Only the driver stepping
+    out to take the picture is invented, and that single
+    invention carries the whole joke.
     """
-    return "The retake is real; only the photographer is new."
+    return "Everything is true except the photographer's job title."
 
 
 def main() -> None:
-    # Verify the single-line shape and the train-and-deer anchor.
+    # Shape checks come first: one line, capped length, apology first.
     assert len(ENTRY) <= 160, len(ENTRY)
     assert "\n" not in ENTRY
     assert ENTRY.startswith("Sorry I'm late")
-    assert excuse_scene_anchor(ENTRY) == "train-deer-photo"
-    assert manager_ready()
-    output = Path("/output/entry.txt")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(ENTRY + "\n", encoding="utf-8")
-    assert retake_count() == 2
-    # The retake count is the punchline, so it is checked after writing.
-    print(f"wrote {output} ({len(ENTRY)} chars, {excuse_signature()})")
-    print(believability_note())
+    assert scene_tag(ENTRY) == "deer-halts-train"
+    assert doorway_ready()
+    target = Path("/output/entry.txt")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(ENTRY + "\n", encoding="utf-8")
+    assert blamed_retakes() == 2
+    print(f"saved {target} ({len(ENTRY)} chars, {entry_label()})")
+    print(plausibility_line())
 
 
 if __name__ == "__main__":
